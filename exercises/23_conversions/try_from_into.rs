@@ -23,27 +23,70 @@ enum IntoColorError {
     IntConversion,
 }
 
-// TODO: Tuple implementation.
+// Done: Tuple implementation.
 // Correct RGB color values must be integers in the 0..=255 range.
 impl TryFrom<(i16, i16, i16)> for Color {
     type Error = IntoColorError;
 
-    fn try_from(tuple: (i16, i16, i16)) -> Result<Self, Self::Error> {}
+    fn try_from(tuple: (i16, i16, i16)) -> Result<Self, Self::Error> {
+        // match tuple {
+        //     (red, green, blue)
+        //         if (0..=255).contains(&red)
+        //             && (0..=255).contains(&green)
+        //             && (0..=255).contains(&blue) =>
+        //     {
+        //         Ok(Color {
+        //             red: red as u8,
+        //             green: green as u8,
+        //             blue: blue as u8,
+        //         })
+        //     }
+        //     _ => Err(IntoColorError::IntConversion),
+        // }
+
+        let (Ok(red), Ok(green), Ok(blue)) = (
+            u8::try_from(tuple.0),
+            u8::try_from(tuple.1),
+            u8::try_from(tuple.2),
+        ) else {
+            return Err(IntoColorError::IntConversion);
+        };
+
+        Ok(Self { red, green, blue })
+    }
 }
 
-// TODO: Array implementation.
+// Done: Array implementation.
 impl TryFrom<[i16; 3]> for Color {
     type Error = IntoColorError;
 
-    fn try_from(arr: [i16; 3]) -> Result<Self, Self::Error> {}
+    fn try_from(arr: [i16; 3]) -> Result<Self, Self::Error> {
+        Color::try_from((arr[0], arr[1], arr[2]))
+    }
 }
 
-// TODO: Slice implementation.
+// Done: Slice implementation.
 // This implementation needs to check the slice length.
 impl TryFrom<&[i16]> for Color {
     type Error = IntoColorError;
 
-    fn try_from(slice: &[i16]) -> Result<Self, Self::Error> {}
+    fn try_from(slice: &[i16]) -> Result<Self, Self::Error> {
+        if slice.len() != 3 {
+            return Err(IntoColorError::BadLen);
+        }
+
+        // let mut iter = slice.iter();
+        // if let (Some(r), Some(g), Some(b), None) =
+        //     (iter.next(), iter.next(), iter.next(), iter.next())
+        // {
+        //     Color::try_from((*r, *g, *b))
+        // } else {
+        //     Err(IntoColorError::BadLen)
+        // }
+
+        // Reuse the implementation for a tuple.
+        Self::try_from((slice[0], slice[1], slice[2]))
+    }
 }
 
 fn main() {
